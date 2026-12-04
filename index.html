@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d12">
 <title>Расписание 491 · подгр. 2</title>
-<script src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'></script>
 <style>
   :root {
     --bg: #0b0d12; --bg-2: #11141b; --glass: rgba(255,255,255,0.045);
@@ -47,24 +46,25 @@
   .badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px; color: #fff; margin-left: 8px; }
   .badge.replaced { background: rgba(255,122,122,0.85); }
   .fab { position: fixed; bottom: calc(24px + env(safe-area-inset-bottom)); right: 20px; width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--stroke-strong); background: rgba(255,255,255,0.10); backdrop-filter: blur(20px); color: var(--text); font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: var(--shadow); z-index: 40; }
-  .fab.photo { right: 88px; background: rgba(122,162,255,0.15); border-color: rgba(122,162,255,0.4); font-size: 20px; }
   #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); z-index: 60; padding: 16px; align-items: flex-end; justify-content: center; }
   #modal.show { display: flex; animation: fade 0.18s ease; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   .modal-box { width: 100%; max-width: 440px; background: linear-gradient(180deg, rgba(22,26,36,0.98), rgba(16,19,27,0.98)); border: 1px solid var(--stroke-strong); border-radius: 24px 24px 20px 20px; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(0,0,0,0.5); animation: slideUp 0.24s cubic-bezier(0.22,1,0.36,1); }
   @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   .modal-box h2 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
-  .modal-box select, .modal-box textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--stroke-strong); border-radius: 12px; background: rgba(255,255,255,0.04); color: var(--text); font-size: 14.5px; margin-bottom: 10px; outline: none; }
-  .modal-box textarea { min-height: 80px; resize: vertical; }
+  .modal-box select, .modal-box textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--stroke-strong); border-radius: 12px; background: rgba(255,255,255,0.04); color: var(--text); font-size: 14.5px; margin-bottom: 10px; outline: none; appearance: none; }
+  .modal-box textarea { min-height: 100px; resize: vertical; }
   .modal-box .row { display: flex; gap: 10px; margin-top: 8px; }
   .modal-box .row button { flex: 1; padding: 13px; border-radius: 12px; font-size: 14.5px; font-weight: 650; cursor: pointer; }
   .btn-primary { border: 1px solid var(--stroke-strong); background: rgba(255,255,255,0.12); color: var(--text); }
   .btn-secondary { border: 1px solid var(--stroke); background: transparent; color: var(--text-2); }
-  #ocrProgress { display: none; text-align: center; padding: 20px; font-size: 14px; color: var(--text-2); }
-  #ocrProgress.show { display: block; }
-  .spinner { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--accent); border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 10px; }
-  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-  .ocr-result-text { background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; font-size: 12px; max-height: 150px; overflow-y: auto; margin-bottom: 10px; color: var(--text-3); }
+  
+  .empty { text-align: center; padding: 60px 20px; background: var(--glass); border: 1px dashed var(--stroke-strong); border-radius: var(--radius); backdrop-filter: blur(12px); }
+  .empty h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+  .empty p { font-size: 15px; color: var(--text-2); line-height: 1.5; }
+  .empty .emoji { font-size: 48px; margin-bottom: 10px; display: block; }
+  #toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(12px); background: rgba(20,23,31,0.92); border: 1px solid var(--stroke-strong); color: var(--text); padding: 11px 18px; border-radius: 12px; font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.25s ease; pointer-events: none; z-index: 45; white-space: nowrap; backdrop-filter: blur(16px); box-shadow: var(--shadow); }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -82,13 +82,10 @@
 <nav id="daysNav"></nav>
 <main id="schedule"></main>
 
-<button class="fab photo" onclick="startOCR()" aria-label="Загрузить фото с заменами">📷</button>
 <button class="fab" onclick="openChangeModal()" aria-label="Добавить замену">＋</button>
 
-<input type="file" id="fileInput" accept="image/*" style="display:none" onchange="handleFile(event)">
 <div id="toast"></div>
 
-<!-- Модалка ручного ввода -->
 <div id="modal">
   <div class="modal-box">
     <h2>Добавить замену</h2>
@@ -102,27 +99,13 @@
   </div>
 </div>
 
-<!-- Модалка OCR -->
-<div id="modalOcr">
-  <div class="modal-box">
-    <h2>Анализ фото</h2>
-    <div id="ocrProgress"><div class="spinner"></div><span id="ocrStatus">Загрузка...</span></div>
-    <div id="ocrConfirm" style="display:none;">
-      <p style="font-size:13px; margin-bottom:10px; color:var(--text-2);">Мы нашли эти данные для 491. Проверь их перед сохранением:</p>
-      <div id="ocrPreview" class="ocr-result-text"></div>
-      <div class="row">
-        <button class="btn-secondary" onclick="closeOcrModal()">Отмена</button>
-        <button class="btn-primary" onclick="applyOcrChanges()">Применить</button>
-      </div>
-    </div>
-    <div class="row" style="margin-top:15px;" id="ocrCancelBtn">
-      <button class="btn-secondary" onclick="closeOcrModal()">Отмена</button>
-    </div>
-  </div>
-</div>
-
 <script>
-// Данные расписания (сокращено для примера, тут полный твой объект BASE)
+// ================= НАСТРОЙКИ GITHUB =================
+const GITHUB_USER = 'romapavlovich09-prog';
+const GITHUB_REPO = 'schedule-491';
+const GITHUB_TOKEN = ''; // <-- ВСТАВЬ СЮДА СВОЙ ТОКЕН (если хочешь общие замены)
+
+// ================= ДАННЫЕ РАСПИСАНИЯ =================
 const BASE = {
   'Пн': { num: [ { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' }, { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' }, { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' }, { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' } ], den: [ { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' }, { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' }, { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' }, { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' } ] },
   'Вт': { num: [ { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' }, { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' }, { subject: 'Подъёмно-транспортное оборудование', teacher: 'Ревковский Р.Б.', room: '47' }, { subject: 'Физическая культура и здоровье', teacher: 'Гордовенко И.А.', room: '' } ], den: [ { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' }, { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' }, { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' }, { subject: 'Физическая культура и здоровье', teacher: 'Зубович И.А.', room: '' } ] },
@@ -145,9 +128,47 @@ function weekTypeForDate(date) {
 }
 
 let today = new Date(); let currentDay = today.getDay(); if (currentDay === 0) currentDay = 1; let weekType = weekTypeForDate(today);
+let changesCache = [];
 
-function getChanges() { return JSON.parse(localStorage.getItem('changes_491') || '[]'); }
-function setChanges(arr) { localStorage.setItem('changes_491', JSON.stringify(arr)); }
+async function loadChanges() {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/changes.json?t=${Date.now()}`);
+    if (res.ok) {
+      const data = await res.json();
+      const content = atob(data.content);
+      changesCache = JSON.parse(content);
+    }
+  } catch (e) {
+    console.warn("Не удалось загрузить с GitHub. Используем локальные.", e);
+    changesCache = JSON.parse(localStorage.getItem('changes_491') || '[]');
+  }
+}
+
+async function saveChangesToGithub(newArr) {
+  if (!GITHUB_TOKEN) {
+    localStorage.setItem('changes_491', JSON.stringify(newArr));
+    return true;
+  }
+  try {
+    const getRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/changes.json`);
+    const getData = await getRes.json();
+    const sha = getData.sha;
+    const content = btoa(unescape(encodeURIComponent(JSON.stringify(newArr, null, 2))));
+    const putRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/changes.json`, {
+      method: 'PUT',
+      headers: { 'Authorization': `token ${GITHUB_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Обновление замен', content: content, sha: sha })
+    });
+    if (putRes.ok) {
+      localStorage.setItem('changes_491', JSON.stringify(newArr));
+      return true;
+    } else throw new Error("Ошибка GitHub");
+  } catch (e) {
+    console.error(e); localStorage.setItem('changes_491', JSON.stringify(newArr)); return false;
+  }
+}
+
+function getChanges() { return changesCache; }
 function setWeek(type) { weekType = type; render(); }
 
 function renderWeekSwitch() {
@@ -183,16 +204,37 @@ function render() {
     else { target.replaced = true; target.subject = ch.subject || target.subject; target.teacher = ch.teacher || target.teacher; target.room = ch.room || target.room; }
   });
 
-  if (lessons.length === 0) { container.innerHTML = '<div class="empty" style="text-align:center;padding:40px;color:var(--text-3)">Занятий нет</div>'; return; }
+  // Если пар нет (например, суббота)
+  if (lessons.length === 0) {
+    const emptyMessages = {
+      'Сб': { title: '🎉 Ура, выходной! 🎉', text: 'Никаких пар! Отдыхай, набирайся сил перед новой неделей. 😎' },
+      'default': { title: 'Занятий нет', text: 'Можно спокойно чиллить, пока другие учатся. 😎' }
+    };
+    const msg = emptyMessages[dayKey] || emptyMessages['default'];
+    container.innerHTML = `<div class="empty">
+      <span class="emoji">${msg.title.split(' ')[0]}</span>
+      <h2>${msg.title.replace(/^[^\s]+\s/, '')}</h2>
+      <p>${msg.text}</p>
+      <div style="margin-top: 20px; font-size: 13px; color: var(--text-3);">Чтобы добавить пару, нажми на «＋» внизу.</div>
+    </div>`;
+    return;
+  }
 
   container.innerHTML = lessons.map((l, idx) => {
     const cls = l.cancelled ? 'lesson cancelled' : (l.replaced ? 'lesson replaced' : 'lesson');
     let badge = l.cancelled ? '<span class="badge cancelled" style="background:var(--muted)">отменено</span>' : (l.replaced ? '<span class="badge replaced">замена</span>' : '');
     let old = (l.original && (l.replaced || l.cancelled)) ? `<div class="old" style="font-size:12px;color:var(--text-3);text-decoration:line-through;margin-top:8px;">Было: ${l.original.subject}</div>` : '';
+    
+    const deleteBtn = (l.replaced || l.cancelled) 
+      ? `<button onclick="deleteChange('${dayKey}', ${l.num - 1})" style="position:absolute; top:12px; right:12px; background:rgba(255,255,255,0.1); border:1px solid var(--stroke); color:var(--text-2); width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; z-index:5;">✕</button>` 
+      : '';
+
     const details = [];
     if (l.teacher) details.push(`<span>👤 ${l.teacher}</span>`);
     if (l.room) details.push(`<span>🚪 каб. ${l.room}</span>`);
+
     return `<div class="${cls}" style="animation-delay:${idx * 0.03}s">
+      ${deleteBtn}
       <div class="num">${l.num} пара</div>
       <div class="subject">${l.subject || '—'}${badge}</div>
       ${details.length ? `<div class="details">${details.join('')}</div>` : ''}
@@ -203,7 +245,8 @@ function render() {
 
 function openChangeModal() { document.getElementById('modal').classList.add('show'); document.getElementById('mDay').value = DAY_NAMES[currentDay]; document.getElementById('mText').value = ''; }
 function closeModal() { document.getElementById('modal').classList.remove('show'); }
-function saveChange() {
+
+async function saveChange() {
   const day = document.getElementById('mDay').value; const index = parseInt(document.getElementById('mNum').value); const text = document.getElementById('mText').value.trim();
   if (!text) { toast('Впиши, что изменилось'); return; }
   const ch = { day, index, week: weekType };
@@ -212,167 +255,22 @@ function saveChange() {
     if (m) { ch.subject = m[1].trim(); const parts = m[2].split(',').map(s => s.trim()); ch.teacher = parts[0] || ''; ch.room = parts.slice(1).join(', ') || ''; } else { ch.subject = text; }
   }
   const all = getChanges(); const filtered = all.filter(c => !(c.day === day && c.index === index && c.week === weekType));
-  filtered.push(ch); setChanges(filtered); closeModal(); toast('Замена сохранена'); render();
-}
-
-// ================= УМНОЕ РАСПОЗНАВАНИЕ =================
-let pendingOcrChanges = [];
-
-function startOCR() { document.getElementById('fileInput').click(); }
-
-async function handleFile(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-
-  document.getElementById('modalOcr').classList.add('show');
-  document.getElementById('ocrProgress').classList.add('show');
-  document.getElementById('ocrConfirm').style.display = 'none';
-  document.getElementById('ocrCancelBtn').style.display = 'flex';
-  document.getElementById('ocrStatus').innerHTML = 'Загрузка фото...<br><small>Подготовка</small>';
-
-  try {
-    const result = await Tesseract.recognize(
-      file, 'rus',
-      { logger: m => {
-          if (m.status === 'recognizing text') {
-            const progress = Math.round(m.progress * 100);
-            document.getElementById('ocrStatus').innerHTML = `Распознавание... ${progress}%<br><small>Это займёт 5-10 секунд</small>`;
-          }
-        }
-      }
-    );
-
-    const text = result.data.text;
-    // Убираем переносы, оставляем пробелы для поиска
-    const cleanText = text.replace(/\s+/g, ' ').trim();
-    
-    // Пытаемся распарсить таблицу. 
-    // Ищем "491", и от него собираем строки до следующей группы или до конца.
-    // Из-за сложности таблицы, мы просто разобьем текст на строки и будем искать совпадения.
-    // В таблице обычно: "491" "13" "15:25-16:10" "Информатика..." "Лагун Н.Н." "15; 2"
-    // Но Tesseract может смешать всё в кашу. Поэтому попробуем найти паттерны "Время" или "ФИО".
-
-    // Регулярка для поиска пар (примерно)
-    // В фото: "491 13. 15:25-16:10 Информационные технологии Лагун Н.Н."
-    // Мы ищем "491" и далее последовательность до следующего числа группы или до конца.
-    
-    // Простой эвристический парсер для строк, где есть 491:
-    const lines = text.split('\n');
-    let foundLines = [];
-    let in491Block = false;
-
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        
-        // Если нашли строку с 491 (и это начало блока или внутри блока)
-        if (/491/.test(line)) {
-            in491Block = true;
-            foundLines.push(line);
-            // Если 491 стоит в начале строки — добавляем следующие несколько строк
-            // (это грязный хак, но для таблиц сработает)
-            for (let j = 1; j < 5; j++) {
-                if (i + j < lines.length && lines[i+j].trim()) {
-                    foundLines.push(lines[i+j].trim());
-                }
-            }
-        }
-    }
-
-    // Если нашли хоть что-то с 491 — пробуем вытащить данные
-    if (foundLines.length > 0) {
-        // Пытаемся найти время (например, 15:25-16:10) и предмет
-        // Ищем строки, где есть время или номер пары (1-4) и текст
-        const changes = [];
-        
-        // Собираем весь найденный блок в один текст
-        const blockText = foundLines.join(' ');
-        
-        // Ищем номер пары (цифра 1-4), время и текст
-        // Пример: "13 15:25-16:10 Информационные технологии"
-        // Или "1 10:15-11:50 Математика"
-        const pairRegex = /(\d)\s+(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})\s+([^0-9]+?)(?=\s+\d{2}:\d{2}|$)/g;
-        let match;
-        while ((match = pairRegex.exec(blockText)) !== null) {
-            const pairNum = parseInt(match[1]);
-            let subject = match[4].trim();
-            
-            // Очищаем от лишних символов
-            subject = subject.replace(/[^а-яА-ЯёЁa-zA-Z0-9\s.,()-]/g, '').trim();
-            
-            if (subject.length > 3 && pairNum >= 1 && pairNum <= 4) {
-                // Определяем, это замена или отмена
-                if (/отмен/i.test(subject) || /нет/i.test(subject)) {
-                    changes.push({ num: pairNum - 1, subject: 'Отмена' });
-                } else {
-                    changes.push({ num: pairNum - 1, subject: subject });
-                }
-            }
-        }
-
-        // Если регулярка не сработала, делаем упрощенный поиск
-        if (changes.length === 0) {
-            // Ищем просто строки с предметами (эвристика)
-            const simpleRegex = /(Информационные технологии|Математика|Физика|Химия|История|Биология|География|Литература|Русский язык|Английский язык|Физкультура)/gi;
-            let simpleMatch;
-            while ((simpleMatch = simpleRegex.exec(blockText)) !== null) {
-                changes.push({ num: 0, subject: simpleMatch[0] }); // Ставим на первую пару (заглушка)
-            }
-        }
-
-        if (changes.length > 0) {
-            pendingOcrChanges = changes;
-            // Показываем превью
-            document.getElementById('ocrProgress').classList.remove('show');
-            document.getElementById('ocrConfirm').style.display = 'block';
-            document.getElementById('ocrCancelBtn').style.display = 'none';
-            
-            let previewHtml = '';
-            changes.forEach((c, i) => {
-                previewHtml += `<div>${i+1}. Пара ${c.num+1}: ${c.subject}</div>`;
-            });
-            document.getElementById('ocrPreview').innerHTML = previewHtml;
-        } else {
-            closeOcrModal();
-            toast('⚠️ Нашли упоминание 491, но не смогли распознать пары. Попробуйте ручной ввод.');
-        }
-    } else {
-        closeOcrModal();
-        toast('📭 Замен для группы 491 не найдено.');
-    }
-
-  } catch (error) {
-    console.error(error);
-    closeOcrModal();
-    toast('❌ Ошибка распознавания. Попробуйте четкое фото.');
-  } finally {
-    document.getElementById('fileInput').value = '';
+  filtered.push(ch);
+  
+  const success = await saveChangesToGithub(filtered);
+  if (success) {
+    changesCache = filtered; closeModal(); toast('Замена сохранена'); render();
   }
 }
 
-function applyOcrChanges() {
-    if (pendingOcrChanges.length === 0) return;
-    const all = getChanges();
-    const day = DAY_NAMES[currentDay];
-    
-    pendingOcrChanges.forEach(p => {
-        // Удаляем старые замены для этой пары
-        const filtered = all.filter(c => !(c.day === day && c.index === p.num && c.week === weekType));
-        filtered.push({ day, index: p.num, week: weekType, subject: p.subject });
-        all.length = 0; all.push(...filtered);
-    });
-    
-    setChanges(all);
-    closeOcrModal();
-    render();
-    toast(`✅ Применено ${pendingOcrChanges.length} замен!`);
-}
-
-function closeOcrModal() {
-  document.getElementById('modalOcr').classList.remove('show');
-  document.getElementById('ocrProgress').classList.remove('show');
-  document.getElementById('ocrConfirm').style.display = 'none';
-  document.getElementById('ocrCancelBtn').style.display = 'flex';
+async function deleteChange(day, index) {
+  if (!confirm('Удалить эту замену?')) return;
+  const all = getChanges();
+  const filtered = all.filter(c => !(c.day === day && c.index === index && c.week === weekType));
+  const success = await saveChangesToGithub(filtered);
+  if (success) {
+    changesCache = filtered; toast('Замена удалена'); render();
+  }
 }
 
 function toast(msg) {
@@ -380,8 +278,16 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3000);
 }
 
-// Запуск
-render();
+loadChanges().then(() => {
+  render();
+  setInterval(() => {
+    const now = new Date();
+    if (now.getDay() !== today.getDay() || now.getDate() !== today.getDate()) {
+      today = now; currentDay = today.getDay(); if (currentDay === 0) currentDay = 1;
+      weekType = weekTypeForDate(today); render();
+    }
+  }, 60000);
+});
 </script>
 </body>
 </html>
