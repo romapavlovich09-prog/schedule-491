@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d12">
+<title>Расписание 491 · подгр. 2</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-2: #11141b;
+    --glass: rgba(255,255,255,0.045);
+    --glass-strong: rgba(255,255,255,0.07);
+    --stroke: rgba(255,255,255,0.08);
+    --stroke-strong: rgba(255,255,255,0.14);
+    --text: #eef0f5;
+    --text-2: #a2a8b8;
+    --text-3: #6b7284;
+    --accent: #7aa2ff;
+    --accent-soft: rgba(122,162,255,0.12);
+    --danger: #ff7a7a;
+    --danger-soft: rgba(255,122,122,0.10);
+    --muted: #7b8296;
+    --muted-soft: rgba(255,255,255,0.03);
+    --ok: #4ade80;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(122,162,255,0.10), transparent 60%),
+      radial-gradient(800px 450px at 100% 0%, rgba(255,255,255,0.04), transparent 55%),
+      linear-gradient(180deg, var(--bg), var(--bg-2));
+    background-attachment: fixed;
+    min-height: 100vh;
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Header ===== */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: calc(18px + env(safe-area-inset-top)) 20px 14px;
+    background: rgba(11,13,18,0.7);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-bottom: 1px solid var(--stroke);
+  }
+  header h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 10px rgba(74,222,128,0.6);
+  }
+  header .sub {
+    font-size: 12.5px;
+    color: var(--text-2);
+    margin-top: 4px;
+    letter-spacing: 0.1px;
+  }
+
+  /* ===== Week switch ===== */
+  .week-switch {
+    display: flex;
+    gap: 4px;
+    margin: 14px 20px 0;
+    padding: 4px;
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+  .week-switch button {
+    flex: 1;
+    padding: 10px 10px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .week-switch button.active {
+    background: var(--glass-strong);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--stroke-strong), var(--shadow-sm);
+  }
+  .week-switch button:not(.active):active { background: rgba(255,255,255,0.03); }
+
+  /* ===== Days nav ===== */
+  #daysNav {
+    display: flex;
+    gap: 6px;
+    padding: 14px 20px 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #daysNav::-webkit-scrollbar { display: none; }
+
+  .day-btn {
+    flex-shrink: 0;
+    position: relative;
+    padding: 9px 17px;
+    border: 1px solid var(--stroke);
+    border-radius: 999px;
+    background: var(--glass);
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .day-btn:active { transform: scale(0.97); }
+  .day-btn.active {
+    background: rgba(255,255,255,0.12);
+    border-color: var(--stroke-strong);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), var(--shadow-sm);
+  }
+  .day-btn.today:not(.active) {
+    border-color: rgba(122,162,255,0.5);
+    color: var(--accent);
+  }
+
+  /* ===== Schedule ===== */
+  #schedule {
+    padding: 10px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lesson {
+    position: relative;
+    background: var(--glass);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius);
+    padding: 16px 16px 16px 20px;
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    animation: rise 0.3s ease both;
+    overflow: hidden;
+  }
+  .lesson::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--accent), rgba(122,162,255,0.35));
+  }
+  .lesson.replaced {
+    background: var(--danger-soft);
+    border-color: rgba(255,122,122,0.22);
+  }
+  .lesson.replaced::before {
+    background: linear-gradient(180deg, var(--danger), rgba(255,122,122,0.3));
+  }
+  .lesson.cancelled {
+    background: var(--muted-soft);
+    border-color: var(--stroke);
+    opacity: 0.6;
+  }
+  .lesson.cancelled::before { background: var(--muted); }
+  .lesson.cancelled .subject {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+    color: var(--text-2);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .num {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .lesson.replaced .num { color: var(--danger); }
+  .lesson.cancelled .num { color: var(--muted); }
+
+  .subject {
+    font-size: 16.5px;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.2px;
+    color: var(--text);
+  }
+
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .details span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .old {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--stroke);
+    font-size: 12px;
+    color: var(--text-3);
+    text-decoration: line-through;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 6px;
+    color: #fff;
+    margin-left: 8px;
+    vertical-align: middle;
+    transform: translateY(-1px);
+  }
+  .badge.replaced { background: rgba(255,122,122,0.85); }
+  .badge.cancelled { background: rgba(123,130,150,0.85); }
+
+  .empty {
+    text-align: center;
+    color: var(--text-3);
+    padding: 56px 20px;
+    font-size: 15px;
+    background: var(--glass);
+    border: 1px dashed var(--stroke-strong);
+    border-radius: var(--radius);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* ===== FAB ===== */
+  .fab {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    right: 20px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: 1px solid var(--stroke-strong);
+    background: rgba(255,255,255,0.10);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    color: var(--text);
+    font-size: 24px;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    transition: transform 0.15s ease, background 0.15s ease;
+    z-index: 40;
+  }
+  .fab:active { transform: scale(0.92); background: rgba(255,255,255,0.16); }
+
+  /* ===== Toast ===== */
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(20,23,31,0.92);
+    border: 1px solid var(--stroke-strong);
+    color: var(--text);
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.25s ease;
+    pointer-events: none;
+    z-index: 45;
+    white-space: nowrap;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== Modal ===== */
+  #modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 60;
+    padding: 16px;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #modal.show { display: flex; animation: fade 0.18s ease; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal-box {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(180deg, rgba(22,26,36,0.98), rgba(16,19,27,0.98));
+    border: 1px solid var(--stroke-strong);
+    border-radius: 24px 24px 20px 20px;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -20px 60px rgba(0,0,0,0.5);
+    animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+
+  .modal-box h2 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    margin-bottom: 4px;
+  }
+  .modal-box .hint {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 18px;
+  }
+
+  .modal-box select,
+  .modal-box textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--stroke-strong);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: inherit;
+    margin-bottom: 10px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+    appearance: none;
+  }
+  .modal-box select:focus,
+  .modal-box textarea:focus {
+    border-color: rgba(122,162,255,0.6);
+    background: var(--accent-soft);
+  }
+  .modal-box select option { background: #151922; color: var(--text); }
+  .modal-box textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .modal-box .row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .modal-box .row button {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  .modal-box .row button:active { transform: scale(0.97); }
+
+  .btn-primary {
+    border: 1px solid var(--stroke-strong);
+    background: rgba(255,255,255,0.12);
+    color: var(--text);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .btn-secondary {
+    border: 1px solid var(--stroke);
+    background: transparent;
+    color: var(--text-2);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><span class="dot"></span> Расписание · 491</h1>
+  <div class="sub">ТЭОИХПиСМ-3 · 2 подгруппа</div>
+</header>
+
+<div class="week-switch">
+  <button id="btnNum" onclick="setWeek('num')">Числитель</button>
+  <button id="btnDen" onclick="setWeek('den')">Знаменатель</button>
+</div>
+
+<nav id="daysNav"></nav>
+<main id="schedule"></main>
+
+<button class="fab" onclick="openChangeModal()" aria-label="Добавить замену">＋</button>
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="modal-box">
+    <h2>Добавить замену</h2>
+    <div class="hint">Выбери день, пару и впиши, что изменилось.</div>
+    <select id="mDay">
+      <option value="Пн">Понедельник</option>
+      <option value="Вт">Вторник</option>
+      <option value="Ср">Среда</option>
+      <option value="Чт">Четверг</option>
+      <option value="Пт">Пятница</option>
+      <option value="Сб">Суббота</option>
+    </select>
+    <select id="mNum">
+      <option value="0">1 пара</option>
+      <option value="1">2 пара</option>
+      <option value="2">3 пара</option>
+      <option value="3">4 пара</option>
+    </select>
+    <textarea id="mText" placeholder="Пример:&#10;Информатика (Лагун, 2)&#10;или 'отмена'"></textarea>
+    <div class="row">
+      <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn-primary" onclick="saveChange()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE = {
+  'Пн': {
+    num: [
+      { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' },
+      { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' },
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' },
+    ],
+    den: [
+      { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' },
+      { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' },
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' },
+    ]
+  },
+  'Вт': {
+    num: [
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' },
+      { subject: 'Подъёмно-транспортное оборудование', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Физическая культура и здоровье', teacher: 'Гордовенко И.А.', room: '' },
+    ],
+    den: [
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Основы автоматики и автоматизации пр-ва', teacher: 'Андреев Б.В.', room: '50' },
+      { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' },
+      { subject: 'Физическая культура и здоровье', teacher: 'Зубович И.А.', room: '' },
+    ]
+  },
+  'Ср': {
+    num: [
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' },
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' },
+    ],
+    den: [
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Технол. обраб. констр. материалов', teacher: 'Лаптёнок М.И.', room: '38' },
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' },
+    ]
+  },
+  'Чт': {
+    num: [
+      { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' },
+      { subject: 'Подъёмно-транспортное оборудование', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' },
+      { subject: 'Кураторский час', teacher: '', room: '38' },
+    ],
+    den: [
+      { subject: 'Тех. обслуживание и ремонт хим. оборуд.', teacher: 'Свириденко Р.И.', room: '16' },
+      { subject: 'Физическая культура и здоровье', teacher: 'Гордовенко И.А.', room: '' },
+      { subject: 'История белорусского государства', teacher: 'Крюкова Ю.В.', room: '24' },
+      { subject: 'Кураторский час', teacher: '', room: '38' },
+    ]
+  },
+  'Пт': {
+    num: [
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Подъёмно-транспортное оборудование', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Информационные технологии', teacher: 'Лагун Н.Н.', room: '2' },
+    ],
+    den: [
+      { subject: 'Оборуд. предприятий СМ и изделий', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Гидравлика, насосы, компрессоры', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Подъёмно-транспортное оборудование', teacher: 'Ревковский Р.Б.', room: '47' },
+      { subject: 'Информационные технологии', teacher: 'Лагун Н.Н.', room: '2' },
+    ]
+  },
+  'Сб': { num: [], den: [] }
+};
+
+const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
+const CALIBRATION_DATE = new Date('2026-12-04T12:00:00');
+const CALIBRATION_TYPE = 'den';
+
+function weekTypeForDate(date) {
+  const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+  const d1 = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  const d2 = new Date(CALIBRATION_DATE.getFullYear(), CALIBRATION_DATE.getMonth(), CALIBRATION_DATE.getDate());
+  const diffWeeks = Math.round((d1 - d2) / msPerWeek);
+  const isEven = Math.abs(diffWeeks) % 2 === 0;
+  if (CALIBRATION_TYPE === 'den') return isEven ? 'den' : 'num';
+  return isEven ? 'num' : 'den';
+}
+
+let today = new Date();
+let currentDay = today.getDay();
+if (currentDay === 0) currentDay = 1;
+let weekType = weekTypeForDate(today);
+
+function getChanges() {
+  return JSON.parse(localStorage.getItem('changes_491') || '[]');
+}
+function setChanges(arr) {
+  localStorage.setItem('changes_491', JSON.stringify(arr));
+}
+
+function setWeek(type) {
+  weekType = type;
+  render();
+}
+
+function updateToday() {
+  const now = new Date();
+  if (now.getDay() !== today.getDay() || now.getDate() !== today.getDate()) {
+    today = now;
+    currentDay = today.getDay();
+    if (currentDay === 0) currentDay = 1;
+    weekType = weekTypeForDate(today);
+    render();
+  }
+}
+
+function renderWeekSwitch() {
+  document.getElementById('btnNum').classList.toggle('active', weekType === 'num');
+  document.getElementById('btnDen').classList.toggle('active', weekType === 'den');
+}
+
+function renderDays() {
+  const nav = document.getElementById('daysNav');
+  nav.innerHTML = '';
+  const todayIdx = new Date().getDay();
+  [1,2,3,4,5,6].forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn';
+    if (d === currentDay) btn.classList.add('active');
+    if (d === todayIdx) btn.classList.add('today');
+    btn.textContent = DAY_NAMES[d];
+    btn.onclick = () => { currentDay = d; render(); };
+    nav.appendChild(btn);
+  });
+}
+
+function render() {
+  renderWeekSwitch();
+  renderDays();
+
+  const container = document.getElementById('schedule');
+  const dayKey = DAY_NAMES[currentDay];
+  const dayData = BASE[dayKey] || { num: [], den: [] };
+  const lessons = (dayData[weekType] || []).map((l, i) => ({ ...l, num: i + 1 }));
+
+  const changes = getChanges().filter(c => c.day === dayKey && c.week === weekType);
+  changes.forEach(ch => {
+    const target = lessons[ch.index];
+    if (!target) return;
+    target.original = { subject: target.subject, teacher: target.teacher, room: target.room };
+    if (ch.cancelled) target.cancelled = true;
+    else {
+      target.replaced = true;
+      target.subject = ch.subject || target.subject;
+      target.teacher = ch.teacher || target.teacher;
+      target.room = ch.room || target.room;
+    }
+  });
+
+  if (lessons.length === 0) {
+    container.innerHTML = '<div class="empty">Занятий нет</div>';
+    return;
+  }
+
+  container.innerHTML = lessons.map((l, idx) => {
+    const cls = l.cancelled ? 'lesson cancelled' : (l.replaced ? 'lesson replaced' : 'lesson');
+    let badge = '';
+    if (l.cancelled) badge = '<span class="badge cancelled">отменено</span>';
+    else if (l.replaced) badge = '<span class="badge replaced">замена</span>';
+
+    let old = '';
+    if (l.original && (l.replaced || l.cancelled)) {
+      old = `<div class="old">Было: ${l.original.subject}${l.original.teacher ? ', ' + l.original.teacher : ''}${l.original.room ? ', ' + l.original.room : ''}</div>`;
+    }
+
+    const details = [];
+    if (l.teacher) details.push(`<span>👤 ${l.teacher}</span>`);
+    if (l.room) details.push(`<span>🚪 каб. ${l.room}</span>`);
+
+    return `<div class="${cls}" style="animation-delay:${idx * 0.03}s">
+      <div class="num">${l.num} пара</div>
+      <div class="subject">${l.subject || '—'}${badge}</div>
+      ${details.length ? `<div class="details">${details.join('')}</div>` : ''}
+      ${old}
+    </div>`;
+  }).join('');
+}
+
+function openChangeModal() {
+  document.getElementById('modal').classList.add('show');
+  document.getElementById('mDay').value = DAY_NAMES[currentDay];
+  document.getElementById('mText').value = '';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+function saveChange() {
+  const day = document.getElementById('mDay').value;
+  const index = parseInt(document.getElementById('mNum').value);
+  const text = document.getElementById('mText').value.trim();
+  if (!text) { toast('Впиши, что изменилось'); return; }
+
+  const ch = { day, index, week: weekType };
+  if (/^отмен/i.test(text)) {
+    ch.cancelled = true;
+  } else {
+    const m = text.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+    if (m) {
+      ch.subject = m[1].trim();
+      const parts = m[2].split(',').map(s => s.trim());
+      ch.teacher = parts[0] || '';
+      ch.room = parts.slice(1).join(', ') || '';
+    } else {
+      ch.subject = text;
+    }
+  }
+
+  const all = getChanges();
+  const filtered = all.filter(c => !(c.day === day && c.index === index && c.week === weekType));
+  filtered.push(ch);
+  setChanges(filtered);
+
+  closeModal();
+  toast('Замена сохранена');
+  if (day === DAY_NAMES[currentDay]) render();
+  else { currentDay = DAY_NAMES.indexOf(day); render(); }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+render();
+setInterval(updateToday, 60 * 1000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    today = new Date();
+    const newDay = today.getDay() === 0 ? 1 : today.getDay();
+    const newWeek = weekTypeForDate(today);
+    if (newDay !== currentDay || newWeek !== weekType) {
+      currentDay = newDay;
+      weekType = newWeek;
+      render();
+    }
+  }
+});
+</script>
+</body>
+</html>
